@@ -6,8 +6,8 @@
 
 // ── Pages à scanner pour trouver les produits ──
 const PAGES_A_SCANNER = [
-  { url: '/Products/chaussures.html', categorie: 'Chaussures' },
-  { url: '/produit.html',             categorie: 'Produits' },
+  { url: 'Products/chaussures.html', categorie: 'Chaussures' },
+  { url: 'produit.html',             categorie: 'Produits' },
   // Ajoute ici tes autres pages quand tu les crées :
   // { url: '/Products/tshirts.html',  categorie: 'T-shirts' },
   // { url: '/Products/montres.html',  categorie: 'Montres' },
@@ -99,9 +99,10 @@ function afficherProduits(produits) {
     card.className = 'rech-card';
     card.style.animationDelay = `${i * 0.04}s`;
 
+    const safe = query ? query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
     const nomHighlight = query
-      ? p.nom.replace(new RegExp(`(${query})`, 'gi'), '<mark>$1</mark>')
-      : p.nom;
+  ? p.nom.replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>')
+  : p.nom;
 
     card.innerHTML = `
       <img
