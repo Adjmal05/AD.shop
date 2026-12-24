@@ -513,3 +513,19 @@ p{
     padding: 0 6px;
   }
 }
+
+
+
+
+.poid1.indispo { position: relative; cursor: not-allowed; }
+.poid1.indispo img { filter: grayscale(1) opacity(.45); }
+.poid1.indispo a { color: #9ca3af; }
+.poid1.indispo::after {
+  content: 'Indisponible';
+  position: absolute; top: 30%; left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+  background: #D62828; color: #fff;
+  font: 600 10px 'Poppins', sans-serif;
+  padding: 3px 8px; border-radius: 50px; white-space: nowrap;
+  pointer-events: none;
+}
