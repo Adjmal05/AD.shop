@@ -20,9 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const elEu = document.getElementById('mv-montant-eu');
   const elTot = document.getElementById('mv-total-display');
 
-  if (elAr)  elAr.textContent  = total.toLocaleString('fr-FR') + ' Ar';
+  if (elAr)  elAr.textContent  = total.toLocaleString('fr-FR') + ' Fc';
   if (elEu)  elEu.textContent  = '≈ ' + euro + ' €';
-  if (elTot) elTot.innerHTML   = total.toLocaleString('fr-FR') + ' Ar';
+  if (elTot) elTot.innerHTML   = total.toLocaleString('fr-FR') + ' Fc';
 });
 
 function copyNumero() {
