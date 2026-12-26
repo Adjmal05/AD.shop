@@ -175,10 +175,10 @@ if (btnGauche && btnDroite) {
 // AJOUT AU PANIER — utilisé par produit.html et Products/*.html
 // ══════════════════════════════
 // ── Fonction globale ajouterAuPanier ──
-window.ajouterAuPanier = function ({ nom, prix, img, couleur, taille }) {
+window.ajouterAuPanier = function ({ nom, prix, img, couleur, taille, ...extra }) {
   const panier = getPanier();
-  const existe = panier.find(
-    i => i.nom === nom && i.couleur === couleur && i.taille === taille
+  const existe = extra.perso ? null : panier.find(
+    i => i.nom === nom && (i.couleur || '') === (couleur || '') && (i.taille || '') === (taille || '')
   );
 
   if (existe) {
@@ -191,6 +191,7 @@ window.ajouterAuPanier = function ({ nom, prix, img, couleur, taille }) {
       couleur: couleur || '',
       taille: taille || '',
       qte: 1,
+      ...extra,
     });
   }
 

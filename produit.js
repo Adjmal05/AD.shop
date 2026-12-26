@@ -59,6 +59,7 @@ const PAGES_DISPONIBLES = [
   'produit-cheveux.html',
   'bonnet.html',
   'parfum.html',
+  't-shirt.html',
 ];
 
 document.addEventListener('DOMContentLoaded', () => {

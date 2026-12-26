@@ -10,6 +10,7 @@ const EJS_PUBLIC   = 'kkhG9zr1it2395kww';
 const EMAIL_TO     = 'drimsofficiel7@gmail.com';
 const WHATSAPP     = '261342070787';
 const TAUX_MV      = 500;
+const SITE_URL = 'https://adjmal05.github.io/AD.shop/';
 
 document.addEventListener('DOMContentLoaded', () => {
   const total = parseInt(localStorage.getItem('adshop_total') || '0');
@@ -30,7 +31,35 @@ function copyNumero() {
   });
 }
 
-function confirmerPaiement() {
+/* ═══════════════════════════════════════════
+   Photo des t-shirts personnalisés
+   → enregistrée dans Firebase, on récupère un lien
+═══════════════════════════════════════════ */
+const avecDelai = (promesse, ms) => Promise.race([
+  promesse,
+  new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms)),
+]);
+
+async function enregistrerCreation(i) {
+  const { db } = await import('./firebase.js');
+  const { ref, push, set } = await import('https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js');
+
+  const r = push(ref(db, 'creations_tshirt'));
+  await set(r, {
+    img: i.hd,
+    texte: `${i.nom}${i.couleur ? ' | ' + i.couleur : ''}${i.taille ? ' | ' + i.taille : ''} — Qté: ${i.qte}`,
+    date: Date.now(),
+  });
+    // En test (Live Server), on utilise quand même l'adresse publique pour que le lien marche sur le téléphone
+  const local = /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
+  const base = local ? SITE_URL : new URL('./', location.href).href;
+  return base + 'creation.html?c=' + r.key;
+}
+
+/* ═══════════════════════════════════════════
+   Confirmation de la commande
+═══════════════════════════════════════════ */
+async function confirmerPaiement() {
   const nom     = document.getElementById('client-nom').value.trim();
   const tel     = document.getElementById('client-tel').value.trim();
   const adresse = document.getElementById('client-adresse').value.trim();
@@ -49,9 +78,26 @@ function confirmerPaiement() {
   const total  = parseInt(localStorage.getItem('adshop_total') || '0');
   const euro   = (total / TAUX_MV).toFixed(0);
 
-  const lignes = panier.map(i =>
-    `• ${i.nom}${i.couleur ? ' | '+i.couleur : ''}${i.taille ? ' | '+i.taille : ''} — Qté: ${i.qte} — ${(i.prix*i.qte).toLocaleString('fr-FR')} Fc`
+  // 1) Photos des t-shirts personnalisés → liens
+  const liens = {};
+  await Promise.all(panier.map(async (i, k) => {
+    if (i.perso && i.hd) {
+      try {
+        liens[k] = await avecDelai(enregistrerCreation(i), 20000);
+      } catch (e) {
+        console.warn('Photo non enregistrée :', e);
+      }
+    }
+  }));
+
+  // 2) Liste des articles (avec le lien de la photo quand il y en a un)
+  const lignes = panier.map((i, k) =>
+    `• ${i.nom}${i.couleur ? ' | ' + i.couleur : ''}${i.taille ? ' | ' + i.taille : ''} — Qté: ${i.qte} — ${(i.prix * i.qte).toLocaleString('fr-FR')} Fc` +
+    (liens[k] ? `\n   📷 Photo du t-shirt : ${liens[k]}` : '')
   ).join('\n');
+
+  // mémorisé pour le message WhatsApp (le panier est vidé juste après)
+  localStorage.setItem('adshop_derniere_commande', lignes);
 
   const params = {
     to_email:    EMAIL_TO,
@@ -91,13 +137,14 @@ function afficherSucces(nom, tel, total, euro, ref) {
 }
 
 function ouvrirWhatsApp() {
-  const total = parseInt(localStorage.getItem('adshop_total') || '0') || 0;
+  const articles = localStorage.getItem('adshop_derniere_commande') || '';
   const msg = encodeURIComponent(
-    `Bonjour AD Shop 👋\nJe viens de confirmer ma commande.\n` +
-    `💰 Total payé via Mvola\n` +
-    `Merci de confirmer ma livraison !`
+    `Bonjour AD Shop 👋\nJe viens de confirmer ma commande.\n\n` +
+    (articles ? `🛍️ Articles :\n${articles}\n\n` : '') +
+    `💰 Payé via Mvola\nMerci de confirmer ma livraison !`
   );
   window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, '_blank');
+  localStorage.removeItem('adshop_derniere_commande');
   window.location.href = 'index.html';
 }
 

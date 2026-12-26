@@ -1,0 +1,90 @@
+/* =============================================
+   AD SHOP — creation.css
+   ============================================= */
+
+* { margin: 0; padding: 0; box-sizing: border-box; text-decoration: none; }
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #cbdbf7, #eaf2ff, #cbdbf7);
+  min-height: 100vh;
+}
+
+[hidden] { display: none !important; }
+
+.cr-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 14px;
+}
+
+.cr-card {
+  width: min(760px, 100%);
+  background: #fff;
+  border-radius: 24px;
+  padding: 30px 24px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(42, 140, 255, .28);
+}
+
+.cr-badge {
+  display: inline-block;
+  background: #fff;
+  color: #D62828;
+  border: 2px solid #D62828;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 50px;
+  margin-bottom: 12px;
+}
+
+.cr-card h1 {
+  font-weight: 600;
+  font-size: clamp(22px, 4vw, 30px);
+  color: #2A8CFF;
+  margin-bottom: 16px;
+}
+.cr-card h1 span {
+  display: inline-block;
+  background: #D62828;
+  color: #fff;
+  padding: 0 14px;
+  border-radius: 12px;
+  transform: rotate(-2deg);
+}
+
+.cr-etat { color: #2A8CFF; font-size: 14px; padding: 20px 0; }
+
+#cr-img {
+  width: 100%;
+  border-radius: 16px;
+  background: #0b0b0b;
+  margin-bottom: 16px;
+}
+
+.cr-texte {
+  background: #eaf2ff;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #3b4a63;
+  line-height: 1.7;
+  text-align: left;
+  margin-bottom: 8px;
+}
+.cr-date { font-size: 12px; color: #6b7a99; margin-bottom: 18px; }
+
+.cr-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.cr-btn {
+  display: inline-block;
+  padding: 11px 24px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 14px;
+  transition: .3s;
+}
+.cr-btn:hover { transform: translateY(-3px); }
+.cr-btn-red { background: #D62828; color: #fff; box-shadow: 0 8px 20px rgba(214, 40, 40, .4); }
+.cr-btn-blue { background: #2A8CFF; color: #fff; }

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Création t-shirt — AD.Shop</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="creation.css" />
+  </head>
+  <body>
+    <main class="cr-page">
+      <div class="cr-card">
+        <span class="cr-badge">👕 Création d'un client</span>
+        <h1>T-shirt <span>personnalisé</span></h1>
+
+        <p class="cr-etat" id="cr-etat">Chargement de la création…</p>
+
+        <div class="cr-zone" id="cr-zone" hidden>
+          <img id="cr-img" alt="T-shirt créé par le client" />
+          <p class="cr-texte" id="cr-texte"></p>
+          <p class="cr-date" id="cr-date"></p>
+
+          <div class="cr-btns">
+            <a id="cr-dl" class="cr-btn cr-btn-red" download>⬇️ Télécharger l'image</a>
+            <a class="cr-btn cr-btn-blue" href="index.html">Retour au site</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="creation.js"></script>
+  </body>
+</html>
