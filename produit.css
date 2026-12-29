@@ -515,8 +515,6 @@ p{
 }
 
 
-
-
 .poid1.indispo { position: relative; cursor: not-allowed; }
 .poid1.indispo img { filter: grayscale(1) opacity(.45); }
 .poid1.indispo a { color: #9ca3af; }
@@ -528,4 +526,39 @@ p{
   font: 600 10px 'Poppins', sans-serif;
   padding: 3px 8px; border-radius: 50px; white-space: nowrap;
   pointer-events: none;
+}
+
+/* =============================================
+   CATÉGORIE ACTIVE : anneau bleu qui tourne
+   ============================================= */
+@property --anneau {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.poid1.actif img {
+  padding: 4px;
+  /* 1er fond blanc = l'intérieur du cercle, 2e fond = l'anneau bleu + rouge */
+  background:
+    linear-gradient(#fff, #fff) content-box,
+    conic-gradient(
+      from var(--anneau),
+      #2A8CFF 0deg,
+      #D62828 90deg,
+      #2A8CFF 180deg,
+      #D62828 270deg,
+      #2A8CFF 360deg
+    ) border-box;
+  box-shadow:
+    0 0 10px rgba(42, 140, 255, .55),
+    0 0 14px rgba(214, 40, 40, .35);
+  animation: anneau-tourne 2.2s linear infinite;
+}
+.poid1.actif a {
+  color: #2A8CFF;
+  font-weight: 600;
+}
+@keyframes anneau-tourne {
+  to { --anneau: 360deg; }
 }

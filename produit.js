@@ -2,6 +2,21 @@
    AD SHOP — produit.js
    ============================================= */
 
+// ══════════════════════════════════════════════
+// Catégories : seules celles-ci existent, les autres sont grisées
+// 👉 Pour rendre une catégorie disponible, ajoute son fichier ici
+// ══════════════════════════════════════════════
+const PAGES_DISPONIBLES = [
+  'chaussures.html',
+  'bracelet.html',
+  'produit-cheveux.html',
+  'bonnet.html',
+  'parfum.html',
+  't-shirt.html',
+  'sucreries.html',
+  'decor_surprise.html',
+];
+
 // ── FILTRER LES PRODUITS ──
 function filtrerProduits(query) {
   const q = query.trim().toLowerCase();
@@ -35,50 +50,40 @@ if (btnG && btnD) {
   });
 }
 
-// ── PHOTOS RONDES CLIQUABLES (même lien que le nom) ──
-document.querySelectorAll('.poid1').forEach(item => {
-  const lien = item.querySelector('a');
-  const img = item.querySelector('img');
-  if (!lien || !img) return;
-
-  img.addEventListener('click', () => {
-    const href = lien.getAttribute('href');
-    if (href && href.trim() !== '') {
-      window.location.href = href;
-    }
-  });
-});
-
-
-
-
-// ── Catégories : seules celles-ci existent, les autres sont grisées ──
-const PAGES_DISPONIBLES = [
-  'chaussures.html',
-  'bracelet.html',
-  'produit-cheveux.html',
-  'bonnet.html',
-  'parfum.html',
-  't-shirt.html',
-];
-
+// ══════════════════════════════════════════════
+// BARRE DE CATÉGORIES
+// 1) grise les catégories non disponibles
+// 2) regroupe les disponibles en premier
+// 3) entoure la catégorie de la page en cours
+// 4) rend toute la pastille cliquable
+// ══════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', () => {
-const pageIndispo = location.pathname.includes('/Products/')
-  ? 'indiponible.html'
-  : 'Products/indiponible.html';
   const conteneur = document.querySelector('.tout');
   if (!conteneur) return;
+
+  // "Decor_surprise.html" = "decor-surprise.html" = "decorsurprise.html"
+  const norm = s => (s || '').toLowerCase().split('?')[0].split('/').pop()
+    .replace(/\.html$/, '').replace(/[\s_-]+/g, '');
+
+  const dansProducts = location.pathname.includes('/Products/');
+  const prefixe = dansProducts ? '' : 'Products/';
+  const pageIndispo = prefixe + 'indiponible.html';
 
   const items = [...conteneur.querySelectorAll('.poid1')];
   const dispo = [];
   const indispo = [];
 
+  // 1) tri : un cercle est disponible si son LIEN ou son NOM correspond à la liste
   items.forEach(item => {
     const a = item.querySelector('a');
     if (!a) return;
-    const page = a.getAttribute('href').split('/').pop();
 
-    if (PAGES_DISPONIBLES.includes(page)) {
+    const cle = norm(a.getAttribute('href'));
+    const nom = norm(a.textContent);
+    const fichier = PAGES_DISPONIBLES.find(p => norm(p) === cle || norm(p) === nom);
+
+    if (fichier) {
+      a.href = prefixe + fichier;            // lien toujours corrigé vers le bon fichier
       dispo.push(item);
     } else {
       item.classList.add('indispo');
@@ -87,11 +92,39 @@ const pageIndispo = location.pathname.includes('/Products/')
     }
   });
 
-  // Regroupement : d'abord les disponibles, ensuite les grisées
+  // 2) regroupement : d'abord les disponibles, ensuite les grisées
   [...dispo, ...indispo].forEach(item => conteneur.appendChild(item));
+
+  // 3) la catégorie de la page en cours est entourée
+  const pageActuelle = norm(location.pathname);
+  dispo.forEach(item => {
+    const a = item.querySelector('a');
+    if (norm(a.getAttribute('href')) === pageActuelle) item.classList.add('actif');
+  });
+
+  // le cercle actif vient se placer au milieu de la barre
+  const actif = conteneur.querySelector('.poid1.actif');
+  if (actif) {
+    conteneur.scrollTo({ left: actif.offsetLeft - (conteneur.clientWidth - actif.offsetWidth) / 2 });
+  }
+
+  // 4) clic sur le rond OU sur le nom : le cercle s'entoure, puis la page s'ouvre
+  conteneur.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;      // ouverture dans un nouvel onglet
+    const item = e.target.closest('.poid1');
+    if (!item) return;
+    const a = item.querySelector('a');
+    const href = a && a.getAttribute('href');
+    if (!href || !href.trim()) return;
+
+    e.preventDefault();
+    if (!item.classList.contains('indispo')) {
+      items.forEach(i => i.classList.remove('actif'));
+      item.classList.add('actif');
+    }
+    setTimeout(() => { window.location.href = a.href; }, 260);
+  });
 });
-
-
 
 // ══════════════════════════════════════════════
 // PAGE PRODUITS : tous les produits des catégories

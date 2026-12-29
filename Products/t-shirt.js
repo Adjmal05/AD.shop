@@ -6,7 +6,7 @@
 const TSHIRT_CONFIG = {
   prixVierge: 3000,                       // prix du t-shirt sans motif (Fc)
   tailles: ['S', 'M', 'L', 'XL', 'XXL'],
-  maxMotifs: 8,                           // nombre maximum de DTF par t-shirt
+  maxMotifs: 8,                           // nombre maximum de motifs + textes par t-shirt
 
   // UNE photo par couleur : devant à gauche + derrière à droite, même cadrage pour toutes
   couleurs: [
@@ -20,6 +20,43 @@ const TSHIRT_CONFIG = {
     { id: 'DTF01', nom: 'Dragon',  img: '../picture/dtf1.png', prix: 2000, fond: 'blanc' },
     { id: 'DTF02', nom: 'Lion',    img: '../picture/dtf2.png', prix: 2500, fond: 'transparent' },
     { id: 'DTF03', nom: 'Motif 3', img: '../picture/dtf3.png', prix: 2500, fond: 'transparent' },
+  ],
+
+  // ── NOM / TEXTE ──
+  prixTexte: 1500,         // prix d'un texte (Fc)
+  maxCaracteres: 20,
+
+  // 'css' = nom exact de la police Google (chargée dans le <head> de t-shirt.html)
+  polices: [
+    { nom: 'Cursive',      css: 'Pacifico' },
+    { nom: 'Rétro',        css: 'Lobster' },
+    { nom: 'Calligraphie', css: 'Great Vibes' },
+    { nom: 'Sport',        css: 'Bebas Neue' },
+    { nom: 'Impact',       css: 'Anton' },
+    { nom: 'Marqueur',     css: 'Permanent Marker' },
+    { nom: 'Comics',       css: 'Bangers' },
+    { nom: 'Élégant',      css: 'Cinzel', poids: 700 },
+  ],
+
+  couleursTexte: [
+    { nom: 'Blanc',  hex: '#ffffff' },
+    { nom: 'Noir',   hex: '#111111' },
+    { nom: 'Rouge',  hex: '#D62828' },
+    { nom: 'Bleu',   hex: '#2A8CFF' },
+    { nom: 'Jaune',  hex: '#FFD400' },
+    { nom: 'Or',     hex: '#D4AF37' },
+    { nom: 'Argent', hex: '#C0C0C0' },
+    { nom: 'Rose',   hex: '#FF4FA3' },
+    { nom: 'Vert',   hex: '#1FB84A' },
+    { nom: 'Orange', hex: '#FF7A00' },
+  ],
+
+  contours: [
+    { nom: 'Aucun', hex: '' },
+    { nom: 'Noir',  hex: '#111111' },
+    { nom: 'Blanc', hex: '#ffffff' },
+    { nom: 'Rouge', hex: '#D62828' },
+    { nom: 'Bleu',  hex: '#2A8CFF' },
   ],
 
   // Zones d'impression (en fraction de la photo, réglées pour ta photo tshirt1.jpg)
@@ -49,6 +86,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('tp-max').textContent = C.maxMotifs;
 
   const etat = { couleur: 0, vue: 'both', taille: '', calques: [], sel: null };
+  const txt = { police: 0, couleur: 0 };
   let uid = 0;
   let designs = [];
   const elements = new Map();     // uid → <img> du motif
@@ -57,6 +95,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const coteDe = l => (l.cx < 0.5 ? 'devant' : 'derriere');
   const nomCote = c => (c === 'devant' ? 'devant' : 'derrière');
+  const esc = s => String(s).replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   // ══════════════════════════════
   // Chargement + retrait du fond blanc
@@ -234,7 +274,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       b.type = 'button';
       b.className = 'tp-dz';
       b.title = 'Ajouter : ' + d.nom;
-      b.innerHTML = `<img src="${d.img.src}" alt="${d.nom}" draggable="false" /><small>+${d.prix.toLocaleString('fr-FR')} Fc</small>`;
+      b.innerHTML = `<img src="${d.img.src}" alt="${esc(d.nom)}" draggable="false" /><small>+${d.prix.toLocaleString('fr-FR')} Fc</small>`;
       b.addEventListener('click', () => ajouter(d));
       box.appendChild(b);
     });
@@ -250,18 +290,161 @@ document.addEventListener('DOMContentLoaded', async () => {
     const cote = etat.vue === 'derriere' ? 'derriere' : 'devant';
     const z = C.zones[cote];
     const n = etat.calques.filter(l => coteDe(l) === cote).length;   // petit décalage pour ne pas tout empiler
+    const w = d.estTexte
+      ? clamp(0.06 + d.texte.length * 0.012, 0.10, 0.22)             // un long texte démarre plus large
+      : C.largeurDepart;
     const l = {
       uid: ++uid,
       design: d,
       cx: clamp(z.cx + ((n % 3) - 1) * 0.03, z.x0, z.x1),
       cy: clamp(z.cy + (n % 3) * 0.06, z.y0, z.y1),
-      w: C.largeurDepart,
+      w,
       rot: 0,
     };
     etat.calques.push(l);
     etat.sel = l.uid;
     rendre();
   }
+
+  // ══════════════════════════════
+  // NOM / TEXTE : style, couleur, contour
+  // ══════════════════════════════
+  const texteSaisi = () => $('tp-txt').value.trim();
+  const policeT = () => C.polices[txt.police];
+  const couleurT = () => C.couleursTexte[txt.couleur];
+  const contourT = () => C.contours.find(c => c.hex === $('tp-txt-contour').value) || C.contours[0];
+
+  $('tp-txt').maxLength = C.maxCaracteres;
+  $('tp-prix-texte').textContent = C.prixTexte.toLocaleString('fr-FR');
+  $('tp-txt-contour').innerHTML = C.contours.map(c => `<option value="${c.hex}">${c.nom}</option>`).join('');
+
+  function construireStyles() {
+    const box = $('tp-fonts');
+    box.innerHTML = '';
+    C.polices.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tp-dz tp-font' + (i === txt.police ? ' active' : '');
+      b.title = p.nom;
+      b.innerHTML =
+        `<span class="tp-font-txt" style="font-family:'${p.css}'${p.poids ? ';font-weight:' + p.poids : ''}"></span>` +
+        `<small>${p.nom}</small>`;
+      b.addEventListener('click', () => {
+        txt.police = i;
+        box.querySelectorAll('.tp-font').forEach((x, k) => x.classList.toggle('active', k === i));
+        centrer(box, b);
+      });
+      box.appendChild(b);
+    });
+    majStyles();
+  }
+
+  // le texte tapé s'affiche dans chaque style, avec la couleur et le contour choisis
+  function majStyles() {
+    const t = texteSaisi() || 'Ton nom';
+    const col = couleurT().hex;
+    const ct = contourT().hex;
+    $('tp-fonts').querySelectorAll('.tp-font-txt').forEach(s => {
+      s.textContent = t;
+      s.style.color = col;
+      s.style.webkitTextStroke = ct ? '1.5px ' + ct : '0';
+    });
+  }
+
+  function construireCouleursTexte() {
+    const box = $('tp-txt-couleurs');
+    box.innerHTML = '';
+    $('tp-txt-couleur-nom').textContent = couleurT().nom;
+    C.couleursTexte.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tp-sw' + (i === txt.couleur ? ' active' : '');
+      b.style.background = c.hex;
+      b.title = c.nom;
+      b.addEventListener('click', () => {
+        txt.couleur = i;
+        box.querySelectorAll('.tp-sw').forEach((x, k) => x.classList.toggle('active', k === i));
+        $('tp-txt-couleur-nom').textContent = c.nom;
+        majStyles();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  $('tp-txt').addEventListener('input', majStyles);
+  $('tp-txt-contour').addEventListener('change', majStyles);
+
+  // dessine le texte en image transparente → se comporte ensuite comme un DTF
+  async function creerTexte(texte, p, couleur, contour) {
+    const poids = p.poids || 400;
+    try { await document.fonts.load(`${poids} 100px "${p.css}"`, texte); } catch (e) { /* police de secours */ }
+
+    const mesure = document.createElement('canvas').getContext('2d');
+    mesure.font = `${poids} 100px "${p.css}", cursive`;
+    const w100 = mesure.measureText(texte).width || 1;
+    const taille = Math.min(180, Math.round(1400 / w100 * 100));
+    const font = `${poids} ${taille}px "${p.css}", cursive`;
+    const trait = contour.hex ? Math.round(taille * 0.09) : 0;
+    const pad = Math.round(taille * 0.18) + trait;
+
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d');
+    ctx.font = font;
+    const m = ctx.measureText(texte);
+    const gauche = m.actualBoundingBoxLeft || 0;
+    const droite = m.actualBoundingBoxRight || m.width;
+    const haut = m.actualBoundingBoxAscent || taille * 0.8;
+    const bas = m.actualBoundingBoxDescent || taille * 0.25;
+
+    c.width = Math.ceil(gauche + droite + pad * 2);
+    c.height = Math.ceil(haut + bas + pad * 2);
+    ctx.font = font;                 // redimensionner réinitialise le contexte
+    ctx.textBaseline = 'alphabetic';
+    ctx.lineJoin = 'round';
+
+    const x = pad + gauche;
+    const y = pad + haut;
+    if (trait) {
+      ctx.lineWidth = trait * 2;
+      ctx.strokeStyle = contour.hex;
+      ctx.strokeText(texte, x, y);
+    }
+    ctx.fillStyle = couleur.hex;
+    ctx.fillText(texte, x, y);
+
+    return {
+      id: 'TXT',
+      estTexte: true,
+      texte,
+      police: p.nom,
+      couleurNom: couleur.nom,
+      contourNom: contour.hex ? contour.nom : '',
+      nom: `Texte « ${texte} »`,
+      prix: C.prixTexte,
+      img: c,
+      canvas: c,
+      url: c.toDataURL('image/png'),
+      ratio: c.height / c.width,
+    };
+  }
+
+  async function ajouterTexte() {
+    const t = texteSaisi();
+    if (!t) {
+      msg.textContent = '✍️ Écris d’abord ton nom ou ton texte.';
+      $('tp-txt').focus();
+      return;
+    }
+    if (etat.calques.length >= C.maxMotifs) {
+      msg.textContent = `Maximum ${C.maxMotifs} motifs par t-shirt.`;
+      return;
+    }
+    msg.textContent = '';
+    const d = await creerTexte(t, policeT(), couleurT(), contourT());
+    ajouter(d);
+  }
+  $('tp-txt-add').addEventListener('click', ajouterTexte);
+  $('tp-txt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ajouterTexte(); } });
 
   // ══════════════════════════════
   // Affichage des motifs sur le t-shirt
@@ -382,7 +565,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const chip = document.createElement('div');
       chip.className = 'tp-chip' + (l.uid === etat.sel ? ' sel' : '');
       chip.dataset.uid = l.uid;
-      chip.innerHTML = `${l.design.nom} <em>${nomCote(coteDe(l))}</em><i class="fa-solid fa-xmark" title="Supprimer"></i>`;
+      chip.innerHTML = `${esc(l.design.nom)} <em>${nomCote(coteDe(l))}</em><i class="fa-solid fa-xmark" title="Supprimer"></i>`;
       chip.addEventListener('click', e => {
         if (e.target.closest('i')) { supprimer(l.uid); return; }
         etat.sel = l.uid;
@@ -396,6 +579,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const prixTotal = () => C.prixVierge + etat.calques.reduce((s, l) => s + l.design.prix, 0);
 
+  // libellé complet d'un motif (pour la commande)
+  const libelle = d => d.estTexte
+    ? `Texte « ${d.texte} » [${d.police}, ${d.couleurNom}${d.contourNom ? ', contour ' + d.contourNom : ''}]`
+    : d.nom;
+
   function decrire(l) {
     const z = C.zones[coteDe(l)];
     const fx = (l.cx - z.x0) / (z.x1 - z.x0);
@@ -403,7 +591,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const h = fy < 0.33 ? 'haut' : fy < 0.66 ? 'milieu' : 'bas';
     const g = fx < 0.33 ? 'gauche' : fx < 0.66 ? 'centre' : 'droite';
     const t = l.w < 0.09 ? 'petit' : l.w < 0.15 ? 'moyen' : 'grand';
-    return `${l.design.nom} (${t}, ${h} ${g}${l.rot ? ', rotation ' + l.rot + '°' : ''})`;
+    return `${libelle(l.design)} (${t}, ${h} ${g}${l.rot ? ', rotation ' + l.rot + '°' : ''})`;
   }
 
   function texteCommande() {
@@ -422,10 +610,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const f = etat.calques.filter(l => coteDe(l) === 'devant');
     const b = etat.calques.filter(l => coteDe(l) === 'derriere');
     $('tp-resume').innerHTML =
-      `👕 <b>T-shirt ${couleur}</b>` +
+      `👕 <b>T-shirt ${esc(couleur)}</b>` +
       (!f.length && !b.length ? ' vierge (sans motif)' : '') +
-      (f.length ? `<br>⬆️ Devant : ${f.map(l => l.design.nom).join(', ')}` : '') +
-      (b.length ? `<br>⬇️ Derrière : ${b.map(l => l.design.nom).join(', ')}` : '');
+      (f.length ? `<br>⬆️ Devant : ${f.map(l => esc(l.design.nom)).join(', ')}` : '') +
+      (b.length ? `<br>⬇️ Derrière : ${b.map(l => esc(l.design.nom)).join(', ')}` : '');
     const p = prixTotal();
     $('tp-prix').textContent = `${p.toLocaleString('fr-FR')} Fc / ${(p / TAUX_EUR).toFixed(0)}€`;
   }
@@ -511,10 +699,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ══════════════════════════════
   // Démarrage
   // ══════════════════════════════
+
+  // Onglets : Motifs DTF | Nom / texte
+  $('tp-onglets').addEventListener('click', e => {
+    const b = e.target.closest('.tp-onglet');
+    if (!b) return;
+    document.querySelectorAll('.tp-onglet').forEach(x => x.classList.toggle('active', x === b));
+    $('tp-panel-dtf').hidden = b.dataset.panel !== 'dtf';
+    $('tp-panel-texte').hidden = b.dataset.panel !== 'texte';
+    window.dispatchEvent(new Event('resize'));   // remet les flèches du carrousel à jour
+  });
+
   carrousel($('tp-couleurs'));
   carrousel($('tp-designs'));
+  carrousel($('tp-fonts'));
+  carrousel($('tp-txt-couleurs'));
 
   construireCouleurs();
+  construireStyles();
+  construireCouleursTexte();
   majPhoto();
   majVue();
   rendre();

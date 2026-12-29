@@ -11,12 +11,18 @@
       crossorigin="anonymous"
       referrerpolicy="no-referrer"
     />
-    <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="t-shirt.css" />
     <link
       href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <!-- Styles d'écriture pour les noms -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Bebas+Neue&family=Cinzel:wght@700&family=Great+Vibes&family=Lobster&family=Pacifico&family=Permanent+Marker&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../produit.css" />
+    <link rel="stylesheet" href="t-shirt.css" />
   </head>
   <body>
     <header class="parie1">
@@ -69,6 +75,102 @@
       </div>
     </header>
 
+    <!-- ===== Barre de catégories ===== -->
+    <div class="tout">
+      <div class="poid1">
+        <img src="../picture/chaussure.jpg" alt="" />
+        <a href="chaussures.html">Chaussure</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/t-shirt.jpg" alt="" />
+        <a href="t-shirt.html">T-shirt</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/surprise.jpeg" alt="" />
+        <a href="decor_surprise.html">Decor_surprise</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/parfum.webp" alt="" />
+        <a href="parfum.html">Parfum</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/montre.avif" alt="" />
+        <a href="montre.html">Montre</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/lunette.jpg" alt="" />
+        <a href="lunette.html">Lunette</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/telephone.jpg" alt="" />
+        <a href="telephone.html">Telephone</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/sacoche.avif" alt="" />
+        <a href="sacoche.html">Sacoche</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/sac.webp" alt="" />
+        <a href="sac.html">Sac</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/img6.jpg" alt="" />
+        <a href="bonnet.html">Bonnet</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/robe.jpg" alt="" />
+        <a href="robe.html">Robe</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/chaine.webp" alt="" />
+        <a href="bracelet.html">Chaine&Bracelet</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/skala.jpeg" alt="" />
+        <a href="produit-cheveux.html">Produit-cheveux</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/bijoux.webp" alt="" />
+        <a href="bijoux.html">Bijoux</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/technologie.jpg" alt="" />
+        <a href="technologies.html">Technologies</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/casquette.webp" alt="" />
+        <a href="casquette.html">Casquette</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/ballon.webp" alt="" />
+        <a href="ballon.html">Ballon</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/maillot.png" alt="" />
+        <a href="maillot.html">Maillot</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/gant.webp" alt="" />
+        <a href="gants.html">Gants</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/chicha.jpg" alt="" />
+        <a href="puff.html">Puff & chicha</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/led.webp" alt="" />
+        <a href="led.html">Led</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/huile.jpg" alt="" />
+        <a href="huile.html">Huile</a>
+      </div>
+      <div class="poid1">
+        <img src="../picture/sucreries.jpg" alt="" />
+        <a href="sucreries.html">Sucreries</a>
+      </div>
+    </div>
+
     <main class="tp-page">
       <div class="tp-head">
         <span class="tp-badge">🎨 Crée le tien</span>
@@ -102,12 +204,43 @@
             <div class="tp-swatches" id="tp-couleurs"></div>
           </div>
 
+          <!-- Motifs DTF  |  Nom / texte -->
           <div class="tp-bloc">
-            <label>Ajoute tes motifs DTF <span class="tp-count">(<b id="tp-compte">0</b>/<span id="tp-max">8</span>)</span></label>
-            <div class="tp-designs" id="tp-designs">
-              <p class="tp-loading">Chargement des motifs…</p>
+            <div class="tp-onglets" id="tp-onglets">
+              <button type="button" class="tp-onglet active" data-panel="dtf">
+                🎨 Motifs DTF <span class="tp-count">(<b id="tp-compte">0</b>/<span id="tp-max">8</span>)</span>
+              </button>
+              <button type="button" class="tp-onglet" data-panel="texte">✍️ Nom / texte</button>
             </div>
-            <p class="tp-small">↔️ Fais glisser pour voir tous les motifs, touche-en un pour l'ajouter.</p>
+
+            <!-- Onglet DTF -->
+            <div class="tp-panel" id="tp-panel-dtf">
+              <div class="tp-designs" id="tp-designs">
+                <p class="tp-loading">Chargement des motifs…</p>
+              </div>
+              <p class="tp-small">↔️ Fais glisser pour voir tous les motifs, touche-en un pour l'ajouter.</p>
+            </div>
+
+            <!-- Onglet nom / texte -->
+            <div class="tp-panel tp-texte" id="tp-panel-texte" hidden>
+              <div class="tp-txt-ligne">
+                <input type="text" id="tp-txt" placeholder="Ex : Adjmal" autocomplete="off" />
+                <button type="button" class="tp-mini tp-txt-btn" id="tp-txt-add">＋ Ajouter</button>
+              </div>
+
+              <label class="tp-sous">Style d'écriture</label>
+              <div class="tp-designs tp-fonts" id="tp-fonts"></div>
+
+              <label class="tp-sous">Couleur du texte : <b id="tp-txt-couleur-nom"></b></label>
+              <div class="tp-swatches" id="tp-txt-couleurs"></div>
+
+              <div class="tp-contour">
+                <label for="tp-txt-contour">Contour</label>
+                <select id="tp-txt-contour"></select>
+              </div>
+
+              <p class="tp-small">✍️ Chaque texte ajouté : +<b id="tp-prix-texte">0</b> Fc</p>
+            </div>
           </div>
 
           <!-- Réglages du motif sélectionné -->
@@ -149,19 +282,20 @@
           </button>
         </div>
       </section>
-          <!-- ===== Récap : la création du client ===== -->
-    <div class="tp-recap" id="tp-recap" hidden>
-      <div class="tp-recap-box">
-        <h3>✅ Ta création est dans le panier</h3>
-        <img id="tp-recap-img" alt="Ta création" />
-        <p>Voici ton t-shirt tel que tu l'as créé. On le prépare exactement comme ça !</p>
-        <div class="tp-recap-btns">
-          <a id="tp-recap-dl" class="tp-mini" download="mon-tshirt-adshop.jpg">⬇️ Télécharger</a>
-          <button type="button" class="tp-mini" id="tp-recap-close">Continuer</button>
-          <a class="tp-mini tp-mini-red" href="../panier.html">🛒 Voir le panier</a>
+
+      <!-- ===== Récap : la création du client ===== -->
+      <div class="tp-recap" id="tp-recap" hidden>
+        <div class="tp-recap-box">
+          <h3>✅ Ta création est dans le panier</h3>
+          <img id="tp-recap-img" alt="Ta création" />
+          <p>Voici ton t-shirt tel que tu l'as créé. On le prépare exactement comme ça !</p>
+          <div class="tp-recap-btns">
+            <a id="tp-recap-dl" class="tp-mini" download="mon-tshirt-adshop.jpg">⬇️ Télécharger</a>
+            <button type="button" class="tp-mini" id="tp-recap-close">Continuer</button>
+            <a class="tp-mini tp-mini-red" href="../panier.html">🛒 Voir le panier</a>
+          </div>
         </div>
       </div>
-    </div>
     </main>
 
     <footer class="terminus">
@@ -226,6 +360,7 @@
     <div class="bn-spacer"></div>
 
     <script src="../index.js"></script>
+    <script src="../produit.js"></script>
     <script src="t-shirt.js"></script>
   </body>
 </html>
