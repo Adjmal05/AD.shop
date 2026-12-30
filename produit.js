@@ -16,6 +16,20 @@ const PAGES_DISPONIBLES = [
   'decor_surprise.html',
 ];
 
+// ══════════════════════════════════════════════
+// Meilleures offres (partie qu'on fait défiler sur produit.html)
+// 👉 Mets le nom de l'image du produit, sans .jpg / .webp / .jpeg
+//    Le nom, le prix, la couleur et la pointure viennent tout seuls de sa page
+// ══════════════════════════════════════════════
+const MEILLEURES_OFFRES = [
+  'chaussure9', 'parfum13', 'sucrerie75', 'bracelet9', 'skala6',
+  't-shirt',
+  'chaussure3', 'parfum32', 'sucrerie2', 'colier1', 'party popper1',
+  'chaussure6', 'parfum31', 'sucrerie90', 'bracelet6', 'skala2',
+  'chaussure2', 'parfum15', 'sucrerie105', 'Bracelet2', 'confetti canon1',
+  'chaussure5', 'parfum27', 'sucrerie67', 'skala3',
+];
+
 // ── FILTRER LES PRODUITS ──
 function filtrerProduits(query) {
   const q = query.trim().toLowerCase();
@@ -41,11 +55,17 @@ const btnG = document.getElementById('btnGauche');
 const btnD = document.getElementById('btnDroite');
 
 if (btnG && btnD) {
+  // avance de tous les produits visibles, sauf un pour garder un repère
+  const defiler = sens => {
+    const c = document.getElementById('carrousel');
+    const pas = (c.firstElementChild?.offsetWidth || 200) + 10;
+    c.scrollBy({ left: sens * Math.max(pas, Math.floor(c.clientWidth / pas - 1) * pas), behavior: 'smooth' });
+  };
   btnG.addEventListener('click', () => {
-    document.getElementById('carrousel').scrollBy({ left: -220, behavior: 'smooth' });
+    defiler(-1);
   });
   btnD.addEventListener('click', () => {
-    document.getElementById('carrousel').scrollBy({ left: 220, behavior: 'smooth' });
+    defiler(1);
   });
 }
 
@@ -165,6 +185,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  remplirMeilleuresOffres(produits);
+
   // ── 2. Mélange aléatoire (Fisher-Yates) ──
   for (let i = produits.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -176,29 +198,63 @@ document.addEventListener('DOMContentLoaded', async () => {
   produits.forEach(p => grid.appendChild(p));
 
   // ── 4. Bouton Acheter (cartes créées après coup) ──
-  grid.addEventListener('click', e => {
-    const btn = e.target.closest('.one2-btn, .one3-btn');
-    if (!btn) return;
-    e.preventDefault();
-
-    const card = btn.closest('.one2, .one3');
-    if (!window.verifierChoix(card)) return;
-    const nom = card.querySelector('.one2-titre, .one3-titre').textContent.trim();
-    const prixTxt = card.querySelector('.one2-prix, .one3-prix')?.textContent.replace(/\s/g, '') || '';
-    const prix = parseInt((prixTxt.match(/(\d+)/) || [0, 0])[1], 10);
-    const img = card.querySelector('img').src;
-
-    let couleur = '';
-    let taille = '';
-    card.querySelectorAll('select').forEach(sel => {
-      if (!sel.value) return;
-      if (sel.options[0].textContent.toLowerCase().includes('couleur')) couleur = sel.value;
-      else taille = sel.value;
-    });
-
-    window.ajouterAuPanier({ nom, prix, img, couleur, taille });
-  });
+  grid.addEventListener('click', acheterCarte);
 });
+
+function acheterCarte(e) {
+  const btn = e.target.closest('.one2-btn, .one3-btn');
+  if (!btn || btn.dataset.lien) return;
+  e.preventDefault();
+
+  const card = btn.closest('.one2, .one3');
+  if (!window.verifierChoix(card)) return;
+  const nom = card.querySelector('.one2-titre, .one3-titre').textContent.trim();
+  const prixTxt = card.querySelector('.one2-prix, .one3-prix')?.textContent.replace(/\s/g, '') || '';
+  const prix = parseInt((prixTxt.match(/(\d+)/) || [0, 0])[1], 10);
+  const img = card.querySelector('img').src;
+
+  let couleur = '';
+  let taille = '';
+  card.querySelectorAll('select').forEach(sel => {
+    if (!sel.value) return;
+    if (sel.options[0].textContent.toLowerCase().includes('couleur')) couleur = sel.value;
+    else taille = sel.value;
+  });
+
+  window.ajouterAuPanier({ nom, prix, img, couleur, taille });
+}
+
+// ── Remplit « Meilleures offres » avec des copies des vraies cartes produits ──
+function remplirMeilleuresOffres(produits) {
+  const zone = document.getElementById('carrousel');
+  if (!zone) return;
+
+  const nomImage = card => decodeURIComponent(card.querySelector('img')?.src || '')
+    .split('/').pop().replace(/\.[^.]+$/, '');
+  const parNom = new Map(produits.map(p => [nomImage(p), p]));
+
+  MEILLEURES_OFFRES.forEach(nom => {
+    if (nom === 't-shirt') { zone.appendChild(carteTshirt()); return; }
+    const modele = parNom.get(nom);
+    if (!modele) { console.warn('Meilleures offres : produit introuvable :', nom); return; }
+    zone.appendChild(modele.cloneNode(true));
+  });
+  zone.addEventListener('click', acheterCarte);
+}
+
+// Le t-shirt n'a pas de carte produit : le bouton ouvre la page de personnalisation
+function carteTshirt() {
+  const card = document.createElement('div');
+  card.className = 'one2';
+  card.innerHTML = `
+    <img src="./picture/t-shirt.jpg" alt="T-shirt personnalisé" loading="lazy" />
+    <div class="one2-info">
+      <h2 class="one2-titre">T-shirt personnalisé</h2>
+      <h2 class="one2-prix">Dès 3000 Fc / 6€</h2>
+      <a class="one2-btn" data-lien="1" href="Products/t-shirt.html">Personnaliser</a>
+    </div>`;
+  return card;
+}
 
 
 // ══════════════════════════════════════════════

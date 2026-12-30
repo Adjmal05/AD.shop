@@ -157,19 +157,6 @@ if (tout) {
   });
 }
 
-// ── FLÈCHES CARROUSEL ──
-const btnGauche = document.getElementById('btnGauche');
-const btnDroite = document.getElementById('btnDroite');
-
-if (btnGauche && btnDroite) {
-  btnGauche.addEventListener('click', () => {
-    document.getElementById('carrousel').scrollBy({ left: -220, behavior: 'smooth' });
-  });
-  btnDroite.addEventListener('click', () => {
-    document.getElementById('carrousel').scrollBy({ left: 220, behavior: 'smooth' });
-  });
-}
-
 
 // ══════════════════════════════
 // AJOUT AU PANIER — utilisé par produit.html et Products/*.html
@@ -480,5 +467,31 @@ document.addEventListener('DOMContentLoaded', () => {
   secs.forEach(s => io.observe(s));
 });
 
-
-
+// ══════════════════════════════
+// ALLER AU PRODUIT — Products/parfum.html#parfum15 descend jusqu'au produit
+// dont la photo s'appelle « parfum15 » et l'entoure quelques secondes
+// ══════════════════════════════
+function allerAuProduit() {
+  let nom = '';
+  try { nom = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+  if (!nom) return;
+  const card = [...document.querySelectorAll('.one2')].find(c => {
+    const src = c.querySelector('img')?.getAttribute('src') || '';
+    return decodeURIComponent(src).split('/').pop().replace(/\.[^.]+$/, '') === nom;
+  });
+  if (!card) return;
+  const centrer = () => card.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+  centrer();
+  card.classList.remove('produit-trouve');
+  void card.offsetWidth; // relance l'animation si on revient sur le même produit
+  card.classList.add('produit-trouve');
+  // Une fois la page complète, on se replace, sauf si le client a déjà bougé
+  if (document.readyState !== 'complete') {
+    let bouge = false;
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev =>
+      window.addEventListener(ev, () => { bouge = true; }, { once: true, passive: true }));
+    window.addEventListener('load', () => { if (!bouge) centrer(); }, { once: true });
+  }
+}
+document.addEventListener('DOMContentLoaded', allerAuProduit);
+window.addEventListener('hashchange', allerAuProduit);

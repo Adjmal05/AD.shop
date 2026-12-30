@@ -119,6 +119,12 @@ p{
   display: none;
 }
 
+/* Meilleures offres : cartes de même largeur, boutons « Acheter » alignés */
+#carrousel { min-height: 300px; }
+#carrousel .one2 { width: 200px; }
+#carrousel .one2-info { flex: 1; }
+#carrousel .one2-btn { margin-top: auto; }
+
 
 .one {
   min-width: 200px;
