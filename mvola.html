@@ -249,20 +249,24 @@
 
     <!-- MODAL SUCCÈS -->
     <div class="mv-modal-overlay" id="mv-modal">
-      <div class="mv-modal-box">
+      <div class="mv-modal-box" id="mv-modal-box">
         <div class="mv-modal-check">
-          <i class="fa-solid fa-circle-check"></i>
+          <i class="fa-solid fa-circle-check" id="mv-modal-icone"></i>
         </div>
-        <h2>Commande confirmée !</h2>
-        <p>
+        <h2 id="mv-modal-titre">Commande confirmée !</h2>
+        <p id="mv-modal-texte">
           Merci pour votre achat. Nous allons vérifier votre paiement Mvola et
           vous contacter très bientôt.
         </p>
         <div class="mv-modal-detail" id="mv-modal-detail"></div>
         <button class="mv-modal-btn mv-btn-wa" onclick="ouvrirWhatsApp()">
-          <i class="fa-brands fa-whatsapp"></i> Suivre sur WhatsApp
+          <i class="fa-brands fa-whatsapp"></i>
+          <span id="mv-modal-wa-texte">Suivre sur WhatsApp</span>
         </button>
-        <a href="index.html" class="mv-modal-btn mv-btn-home">
+        <button class="mv-modal-btn mv-btn-home" id="mv-btn-reessayer" onclick="reessayer()" hidden>
+          <i class="fa-solid fa-rotate-right"></i> Réessayer
+        </button>
+        <a href="index.html" class="mv-modal-btn mv-btn-home" id="mv-btn-accueil">
           <i class="fa-solid fa-house"></i> Retour à l'accueil
         </a>
       </div>

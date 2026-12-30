@@ -58,7 +58,13 @@ async function enregistrerCreation(i) {
 
 /* ═══════════════════════════════════════════
    Confirmation de la commande
+   Le panier n'est vidé QUE si l'email est vraiment parti.
+   Sinon le client garde son panier et envoie la commande par WhatsApp.
 ═══════════════════════════════════════════ */
+let messageCommande = '';          // texte complet pour WhatsApp
+let commandeEnvoyee = false;       // true = l'email est parti
+const liensPhotos = new Map();     // photo déjà enregistrée → lien (évite un doublon si on réessaie)
+
 async function confirmerPaiement() {
   const nom     = document.getElementById('client-nom').value.trim();
   const tel     = document.getElementById('client-tel').value.trim();
@@ -71,6 +77,7 @@ async function confirmerPaiement() {
   }
 
   const btn = document.getElementById('mv-btn-confirm');
+  const htmlBtn = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Envoi en cours...';
 
@@ -79,25 +86,20 @@ async function confirmerPaiement() {
   const euro   = (total / TAUX_MV).toFixed(0);
 
   // 1) Photos des t-shirts personnalisés → liens
-  const liens = {};
-  await Promise.all(panier.map(async (i, k) => {
-    if (i.perso && i.hd) {
-      try {
-        liens[k] = await avecDelai(enregistrerCreation(i), 20000);
-      } catch (e) {
-        console.warn('Photo non enregistrée :', e);
-      }
+  await Promise.all(panier.map(async i => {
+    if (!i.perso || !i.hd || liensPhotos.has(i.hd)) return;
+    try {
+      liensPhotos.set(i.hd, await avecDelai(enregistrerCreation(i), 20000));
+    } catch (e) {
+      console.warn('Photo non enregistrée :', e);
     }
   }));
 
   // 2) Liste des articles (avec le lien de la photo quand il y en a un)
-  const lignes = panier.map((i, k) =>
+  const lignes = panier.map(i =>
     `• ${i.nom}${i.couleur ? ' | ' + i.couleur : ''}${i.taille ? ' | ' + i.taille : ''} — Qté: ${i.qte} — ${(i.prix * i.qte).toLocaleString('fr-FR')} Fc` +
-    (liens[k] ? `\n   📷 Photo du t-shirt : ${liens[k]}` : '')
+    (i.perso && liensPhotos.has(i.hd) ? `\n   📷 Photo du t-shirt : ${liensPhotos.get(i.hd)}` : '')
   ).join('\n');
-
-  // mémorisé pour le message WhatsApp (le panier est vidé juste après)
-  localStorage.setItem('adshop_derniere_commande', lignes);
 
   const params = {
     to_email:    EMAIL_TO,
@@ -111,41 +113,65 @@ async function confirmerPaiement() {
     date:        new Date().toLocaleString('fr-FR'),
   };
 
-  afficherSucces(nom, tel, total, euro, ref);
+  messageCommande =
+    `Bonjour AD Shop 👋\nVoici ma commande.\n\n` +
+    `👤 Nom : ${nom}\n📞 Téléphone : ${tel}\n📍 Ville : ${adresse}\n\n` +
+    (lignes ? `🛍️ Articles :\n${lignes}\n\n` : '') +
+    `💰 Total payé via Mvola : ${params.total_fc}\n🔖 Référence : ${ref}\n\n` +
+    `Merci de confirmer ma livraison !`;
 
-  if (typeof emailjs !== 'undefined') {
+  // 3) Email : on attend de savoir s'il est vraiment parti
+  try {
+    if (typeof emailjs === 'undefined') throw new Error('EmailJS non chargé');
     emailjs.init(EJS_PUBLIC);
-    emailjs.send(EJS_SERVICE, EJS_TEMPLATE, params)
-      .then(() => console.log('✅ Email envoyé'))
-      .catch(err => console.error('❌ EmailJS:', err));
+    await avecDelai(emailjs.send(EJS_SERVICE, EJS_TEMPLATE, params), 20000);
+    commandeEnvoyee = true;
+  } catch (err) {
+    console.error('❌ EmailJS:', err);
+    commandeEnvoyee = false;
   }
 
-  if (typeof savePanier === 'function') savePanier([]);
-  localStorage.removeItem('adshop_total');
+  if (commandeEnvoyee) {
+    if (typeof savePanier === 'function') savePanier([]);
+    if (typeof updateCartCounter === 'function') updateCartCounter();
+    localStorage.removeItem('adshop_total');
+  }
+
+  btn.disabled = commandeEnvoyee;    // déjà envoyée : pas de deuxième envoi
+  btn.innerHTML = commandeEnvoyee ? '<i class="fa-solid fa-circle-check"></i> Commande envoyée' : htmlBtn;
+
+  afficherResultat({ nom, tel, total, euro, ref });
 }
 
-function afficherSucces(nom, tel, total, euro, ref) {
-  const el = document.getElementById('mv-modal-detail');
-  if (el) {
-    el.innerHTML =
-      `<strong>${nom}</strong><br>` +
-      `📞 ${tel}<br>` +
-      `💰 ${total.toLocaleString('fr-FR')} Fc — ${euro} €<br>` +
-      `🔖 Réf: ${ref}`;
-  }
-  document.getElementById('mv-modal').classList.add('visible');
+function afficherResultat({ nom, tel, total, euro, ref }) {
+  const $ = id => document.getElementById(id);
+  const ok = commandeEnvoyee;
+
+  $('mv-modal-box').classList.toggle('echec', !ok);
+  $('mv-modal-icone').className = ok ? 'fa-solid fa-circle-check' : 'fa-solid fa-triangle-exclamation';
+  $('mv-modal-titre').textContent = ok ? 'Commande confirmée !' : 'Commande pas encore envoyée';
+  $('mv-modal-texte').textContent = ok
+    ? 'Merci pour votre achat. Nous allons vérifier votre paiement Mvola et vous contacter très bientôt.'
+    : 'L\'envoi automatique n\'a pas marché. Si vous avez déjà payé, ne payez pas une deuxième fois : envoyez-nous la commande sur WhatsApp. Votre panier est gardé.';
+  $('mv-modal-wa-texte').textContent = ok ? 'Suivre sur WhatsApp' : 'Envoyer sur WhatsApp';
+  $('mv-btn-reessayer').hidden = ok;
+  $('mv-btn-accueil').hidden = !ok;
+
+  // textContent : pas d'injection HTML avec ce que le client a tapé
+  $('mv-modal-detail').textContent =
+    `${nom}\n📞 ${tel}\n💰 ${total.toLocaleString('fr-FR')} Fc — ${euro} €\n🔖 Réf: ${ref}`;
+  $('mv-modal').classList.add('visible');
+}
+
+function reessayer() {
+  document.getElementById('mv-modal').classList.remove('visible');
+  confirmerPaiement();
 }
 
 function ouvrirWhatsApp() {
-  const articles = localStorage.getItem('adshop_derniere_commande') || '';
-  const msg = encodeURIComponent(
-    `Bonjour AD Shop 👋\nJe viens de confirmer ma commande.\n\n` +
-    (articles ? `🛍️ Articles :\n${articles}\n\n` : '') +
-    `💰 Payé via Mvola\nMerci de confirmer ma livraison !`
-  );
-  window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, '_blank');
-  localStorage.removeItem('adshop_derniere_commande');
-  window.location.href = 'index.html';
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(messageCommande)}`, '_blank');
+  // si l'email n'est pas parti, on reste sur la page : le client peut recommencer
+  if (commandeEnvoyee) window.location.href = 'index.html';
 }
 
 function toast(msg) {

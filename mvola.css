@@ -207,6 +207,14 @@ body { background: var(--bg); font-family: var(--font); color: var(--text); }
 .mv-btn-wa:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(37,211,102,0.45); }
 .mv-btn-home { background:#f3f4f6; color:#374151; }
 .mv-btn-home:hover { background:#e5e7eb; }
+.mv-modal-btn[hidden] { display:none; }
+.mv-modal-box { max-height:100%; overflow-y:auto; }   /* petit écran : la fenêtre défile */
+.mv-modal-box > * { flex-shrink:0; }
+.mv-modal-detail { white-space:pre-line; overflow-wrap:anywhere; }
+
+/* l'email n'est pas parti : la fenêtre passe en rouge */
+.mv-modal-box.echec .mv-modal-check { color:#D62828; font-size:46px; }
+.mv-modal-box.echec .mv-modal-detail { background:#fef2f2; border-color:#fecaca; color:#991b1b; }
 
 .mv-toast {
   position:fixed; bottom:28px; right:28px;
