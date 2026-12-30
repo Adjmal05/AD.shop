@@ -199,3 +199,130 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.ajouterAuPanier({ nom, prix, img, couleur, taille });
   });
 });
+
+
+// ══════════════════════════════════════════════
+// CARTES "ÂGE" : boutons − et +, saisie, prix selon le nombre de chiffres
+// 1 chiffre = prix de base | chaque chiffre en plus = + prix-plus
+// ══════════════════════════════════════════════
+const TAUX_EURO_AGE = 500;   // 500 Fc = 1 €
+
+const lireAge = box =>
+  parseInt(box.querySelector('.age-nb').value, 10) || Number(box.dataset.min || 1);
+
+function majAge(box, n, garderSaisie) {
+  const min = Number(box.dataset.min || 1);
+  const chiffresMax = Number(box.dataset.chiffres || 5);
+  const max = Math.pow(10, chiffresMax) - 1;                 // 5 chiffres → 99999
+  n = Math.min(max, Math.max(min, Math.floor(n) || min));
+
+  // prix selon le nombre de chiffres de l'âge
+  const nbChiffres = String(n).length;
+  const base = Number(box.dataset.prixBase || 500);
+  const plus = Number(box.dataset.prixPlus || 500);
+  const prix = base + (nbChiffres - 1) * plus;
+
+  const unite = n <= 1 ? 'an' : 'ans';
+  box.dataset.age = n;
+  box.dataset.prix = prix;
+
+  const champ = box.querySelector('.age-nb');
+  if (!garderSaisie) champ.value = n;                        // on ne touche pas au champ pendant que le client tape
+  champ.style.width = Math.max(2, champ.value.length + 1) + 'ch';
+  box.querySelector('.age-unite').textContent = unite;
+
+  // la liste cachée contient l'âge qui part dans le panier ("25 ans")
+  const sel = box.querySelector('.age-select');
+  if (sel) sel.options[0].value = n + ' ' + unite;
+
+  box.querySelector('.age-moins').disabled = n <= min;
+  box.querySelector('.age-plus').disabled = n >= max;
+
+  // prix affiché sur la carte (c'est lui que lit le panier)
+  const card = box.closest('.one2, .one3');
+  const prixEl = card && card.querySelector('.one2-prix, .one3-prix');
+  if (prixEl) prixEl.textContent = prix + ' Fc / ' + Math.round(prix / TAUX_EURO_AGE) + '€';
+}
+
+// ── Appui sur + / − : un pas tout de suite, puis ça accélère si on garde le doigt ──
+let ageTenir = null;
+function ageArreter() {
+  if (!ageTenir) return;
+  clearTimeout(ageTenir.t);
+  clearInterval(ageTenir.i);
+  ageTenir = null;
+}
+
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest('.age-btn');
+  if (!btn || btn.disabled) return;
+  e.preventDefault();
+
+  const box = btn.closest('.age-stepper');
+  const signe = btn.classList.contains('age-plus') ? 1 : -1;
+  let ticks = 0;
+  const pas = () => (ticks < 10 ? 1 : ticks < 20 ? 10 : ticks < 30 ? 100 : 1000);
+
+  ageArreter();
+  majAge(box, lireAge(box) + signe);
+  ageTenir = {
+    t: setTimeout(() => {
+      ageTenir.i = setInterval(() => {
+        if (btn.disabled) { ageArreter(); return; }
+        ticks++;
+        majAge(box, lireAge(box) + signe * pas());
+      }, 90);
+    }, 400),
+  };
+});
+document.addEventListener('pointerup', ageArreter);
+document.addEventListener('pointercancel', ageArreter);
+window.addEventListener('blur', ageArreter);
+
+// clavier (Entrée / Espace sur le bouton) : souris et doigt sont déjà gérés plus haut
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.age-btn');
+  if (!btn) return;
+  e.preventDefault();
+  if (e.detail !== 0) return;
+  const box = btn.closest('.age-stepper');
+  majAge(box, lireAge(box) + (btn.classList.contains('age-plus') ? 1 : -1));
+});
+
+// ── Saisie directe de l'âge ──
+document.addEventListener('input', e => {
+  const champ = e.target;
+  if (!champ.classList || !champ.classList.contains('age-nb')) return;
+  const box = champ.closest('.age-stepper');
+  const chiffresMax = Number(box.dataset.chiffres || 5);
+  champ.value = champ.value.replace(/\D/g, '').slice(0, chiffresMax);   // chiffres seulement
+  if (champ.value !== '') majAge(box, parseInt(champ.value, 10), true);
+});
+document.addEventListener('focusin', e => {
+  if (e.target.classList && e.target.classList.contains('age-nb')) e.target.select();
+});
+document.addEventListener('focusout', e => {
+  if (e.target.classList && e.target.classList.contains('age-nb')) {
+    const box = e.target.closest('.age-stepper');
+    majAge(box, lireAge(box));                                          // remet le champ propre
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('age-nb')) {
+    e.preventDefault();
+    e.target.blur();
+  }
+});
+
+// ── Juste avant "Acheter" : l'âge et le prix affichés sont bien ceux envoyés ──
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.one2-btn, .one3-btn');
+  if (!btn) return;
+  const card = btn.closest('.one2, .one3');
+  if (card) card.querySelectorAll('.age-stepper').forEach(b => majAge(b, lireAge(b)));
+}, true);
+
+// ── Affichage au chargement de la page ──
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.age-stepper').forEach(b => majAge(b, lireAge(b)));
+});
