@@ -5,13 +5,30 @@
 ═══════════════════════════════════════════ */
 
 // ── Pages à scanner pour trouver les produits ──
+// 👉 Nouvelle catégorie : ajoute sa page ici (et dans PAGES_DISPONIBLES de produit.js)
 const PAGES_A_SCANNER = [
-  { url: 'Products/chaussures.html', categorie: 'Chaussures' },
-  { url: 'produit.html',             categorie: 'Produits' },
-  // Ajoute ici tes autres pages quand tu les crées :
-  // { url: '/Products/tshirts.html',  categorie: 'T-shirts' },
-  // { url: '/Products/montres.html',  categorie: 'Montres' },
+  { url: 'Products/chaussures.html',      categorie: 'Chaussures' },
+  { url: 'Products/parfum.html',          categorie: 'Parfums' },
+  { url: 'Products/bracelet.html',        categorie: 'Chaînes & bracelets' },
+  { url: 'Products/produit-cheveux.html', categorie: 'Produits cheveux' },
+  { url: 'Products/sucreries.html',       categorie: 'Sucreries' },
+  { url: 'Products/decor_surprise.html',  categorie: 'Déco & surprises' },
 ];
+
+// Le t-shirt se crée sur sa propre page : il n'a pas de carte produit à lire
+const PRODUITS_FIXES = [
+  {
+    nom: 'T-shirt personnalisé',
+    prix: 'Prix selon ta création',
+    img: 'picture/t-shirt.jpg',
+    categorie: 'T-shirts',
+    lien: 'Products/t-shirt.html',
+  },
+];
+
+// Les noms contiennent des " et des & : à protéger avant de les mettre dans du HTML
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let tousLesProduits = [];
 let query = '';
@@ -27,9 +44,12 @@ async function chargerProduits() {
   grid.innerHTML = '';
   tousLesProduits = [];
 
-  for (const page of PAGES_A_SCANNER) {
+  // toutes les pages sont lues en même temps, l'ordre des catégories est gardé
+  const parPage = await Promise.all(PAGES_A_SCANNER.map(async page => {
+    const trouves = [];
     try {
       const res  = await fetch(page.url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       const doc  = new DOMParser().parseFromString(text, 'text/html');
 
@@ -60,7 +80,7 @@ async function chargerProduits() {
           img = base + img;
         }
 
-        tousLesProduits.push({
+        trouves.push({
           nom,
           prix,
           img,
@@ -72,11 +92,12 @@ async function chargerProduits() {
     } catch (err) {
       console.warn(`Impossible de charger ${page.url}:`, err);
     }
-  }
+    return trouves;
+  }));
 
+  tousLesProduits = [...parPage.flat(), ...PRODUITS_FIXES];
   loading.style.display = 'none';
-  afficherProduits(tousLesProduits);
-  updateCount(tousLesProduits.length, '');
+  rechercher(document.getElementById('searchInput').value); // garde ce que le client a déjà tapé
 }
 
 // ══════════════════════════════
@@ -99,21 +120,23 @@ function afficherProduits(produits) {
     card.className = 'rech-card';
     card.style.animationDelay = `${i * 0.04}s`;
 
-    const safe = query ? query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+    const safe = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // split avec parenthèses : un morceau sur deux est le mot cherché
     const nomHighlight = query
-  ? p.nom.replace(new RegExp(`(${safe})`, 'gi'), '<mark>$1</mark>')
-  : p.nom;
+      ? p.nom.split(new RegExp(`(${safe})`, 'gi')).map((m, k) => k % 2 ? `<mark>${esc(m)}</mark>` : esc(m)).join('')
+      : esc(p.nom);
 
     card.innerHTML = `
       <img
-        src="${p.img || 'https://placehold.co/200x160/eaeaf9/1a6fc4?text=AD+Shop'}"
-        alt="${p.nom}"
+        loading="lazy"
+        src="${esc(p.img) || 'https://placehold.co/200x160/eaeaf9/1a6fc4?text=AD+Shop'}"
+        alt="${esc(p.nom)}"
         onerror="this.src='https://placehold.co/200x160/eaeaf9/1a6fc4?text=AD+Shop'"
       />
       <div class="rech-card-info">
-        <div class="rech-card-cat">${p.categorie}</div>
+        <div class="rech-card-cat">${esc(p.categorie)}</div>
         <div class="rech-card-nom">${nomHighlight}</div>
-        <div class="rech-card-prix">${p.prix}</div>
+        <div class="rech-card-prix">${esc(p.prix)}</div>
       </div>
       <a href="${p.lien}" class="rech-card-btn">
         <i class="fa-solid fa-eye"></i> Voir le produit
@@ -183,12 +206,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (q) {
     input.value = q;
     clearBtn.style.display = 'block';
-    // Attend que les produits soient chargés
-    const interval = setInterval(() => {
-      if (tousLesProduits.length > 0) {
-        rechercher(q);
-        clearInterval(interval);
-      }
-    }, 200);
+    // chargerProduits() lance cette recherche dès que les produits sont là
   }
 });
