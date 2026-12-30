@@ -10,7 +10,6 @@ const PAGES_DISPONIBLES = [
   'chaussures.html',
   'bracelet.html',
   'produit-cheveux.html',
-  'bonnet.html',
   'parfum.html',
   't-shirt.html',
   'sucreries.html',
@@ -183,6 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault();
 
     const card = btn.closest('.one2, .one3');
+    if (!window.verifierChoix(card)) return;
     const nom = card.querySelector('.one2-titre, .one3-titre').textContent.trim();
     const prixTxt = card.querySelector('.one2-prix, .one3-prix')?.textContent.replace(/\s/g, '') || '';
     const prix = parseInt((prixTxt.match(/(\d+)/) || [0, 0])[1], 10);

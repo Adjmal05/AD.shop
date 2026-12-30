@@ -200,8 +200,29 @@ window.ajouterAuPanier = function ({ nom, prix, img, couleur, taille, ...extra }
   showCartToast(nom);
 };
 
+// ── Couleur / taille / pointure obligatoires ──
+// Renvoie true si tout est choisi. Sinon : message + la liste oubliée s'ouvre en rouge.
+window.verifierChoix = function (card) {
+  const oublie = [...card.querySelectorAll('select')].find(s => !s.value);
+  if (!oublie) return true;
+
+  const titre = oublie.options[0].textContent.toLowerCase();
+  const quoi = titre.includes('couleur') ? 'la couleur'
+    : /pts|pointure/.test(titre) ? 'la pointure' : 'la taille';
+  afficherToast(`👆 Choisis d'abord ${quoi}`);
+
+  oublie.style.outline = '2px solid #D62828';
+  oublie.addEventListener('change', () => { oublie.style.outline = ''; }, { once: true });
+  oublie.focus();
+  return false;
+};
+
 // ── Toast global ──
 function showCartToast(nom) {
+  afficherToast(`🛒 "${nom}" ajouté au panier !`);
+}
+
+function afficherToast(texte) {
   // Cherche un toast existant, sinon le crée
   let toast = document.getElementById('toast');
   if (!toast) {
@@ -220,7 +241,7 @@ function showCartToast(nom) {
     document.body.appendChild(toast);
   }
 
-  toast.textContent = `🛒 "${nom}" ajouté au panier !`;
+  toast.textContent = texte;
   toast.style.opacity = '1';
   toast.style.transform = 'translateY(0)';
 
@@ -251,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Remonte jusqu'à la carte parente (.one / .one2 / .one3)
       const card = btn.closest('.one, .one2, .one3');
-      if (!card) return;
+      if (!card || !window.verifierChoix(card)) return;
 
       // ── Nom du produit ──
       const titreEl = card.querySelector('.one2-titre') || card.querySelector('.one3-titre') || card.querySelector('h2');
