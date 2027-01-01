@@ -10,16 +10,56 @@ const TSHIRT_CONFIG = {
 
   // UNE photo par couleur : devant à gauche + derrière à droite, même cadrage pour toutes
   couleurs: [
-    { nom: 'Blanc', hex: '#ffffff', img: '../picture/tshirt1.jpg' },
-    { nom: 'Noir',  hex: '#111111', img: '../picture/tshirt2.jpg' },
-    { nom: 'Rouge', hex: '#D62828', img: '../picture/tshirt3.jpg' },
+    { nom: 'Blanc',          hex: '#ffffff', img: '../picture/tshirt-blanc.jpg' },
+    { nom: 'Noir',           hex: '#1b1b1d', img: '../picture/tshirt-noir.jpg' },
+    { nom: 'Rouge',          hex: '#e5211e', img: '../picture/tshirt-rouge.jpg' },
+    { nom: 'Beige',          hex: '#e3c3a4', img: '../picture/tshirt-beige.jpg' },
+    { nom: 'Orange brique',  hex: '#bd4325', img: '../picture/tshirt-brique.jpg' },
+    { nom: 'Jaune',          hex: '#fdb409', img: '../picture/tshirt-jaune.jpg' },
+    { nom: 'Vert citron',    hex: '#8fd63c', img: '../picture/tshirt-citron.jpg' },
+    { nom: 'Vert émeraude',  hex: '#17a868', img: '../picture/tshirt-emeraude.jpg' },
+    { nom: 'Vert foncé',     hex: '#16504a', img: '../picture/tshirt-vert-fonce.jpg' },
+    { nom: 'Turquoise',      hex: '#1a90ae', img: '../picture/tshirt-turquoise.jpg' },
+    { nom: 'Bleu azur',      hex: '#1590f6', img: '../picture/tshirt-azur.jpg' },
+    { nom: 'Bleu roi',       hex: '#0a62cc', img: '../picture/tshirt-bleu-roi.jpg' },
+    { nom: 'Prune',          hex: '#7d3457', img: '../picture/tshirt-prune.jpg' },
+    { nom: 'Bordeaux',       hex: '#93202a', img: '../picture/tshirt-bordeaux.jpg' },
+    { nom: 'Framboise',      hex: '#e01f55', img: '../picture/tshirt-framboise.jpg' },
+    { nom: 'Rose',           hex: '#f28d8d', img: '../picture/tshirt-rose.jpg' },
   ],
 
   // fond: 'transparent' = PNG sans fond | 'blanc' = le fond blanc est retiré automatiquement
   designs: [
-    { id: 'DTF01', nom: 'Dragon',  img: '../picture/dtf1.png', prix: 2000, fond: 'blanc' },
-    { id: 'DTF02', nom: 'Lion',    img: '../picture/dtf2.png', prix: 2500, fond: 'transparent' },
-    { id: 'DTF03', nom: 'Motif 3', img: '../picture/dtf3.png', prix: 2500, fond: 'transparent' },
+    { id: 'DTF01', nom: 'Nike', img: '../picture/dtf1.png', prix: 1000, fond: 'blanc' },
+    { id: 'DTF02', nom: 'Dream Mode', img: '../picture/dtf2.png', prix: 1000, fond: 'transparent' },
+    { id: 'DTF03', nom: 'Just Do It', img: '../picture/dtf3.png', prix: 1000, fond: 'transparent' },
+    { id: 'DTF04', nom: 'Lucky Bear',           img: '../picture/dtf-lucky-bear.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF05', nom: 'Don’t give up',        img: '../picture/dtf-dont-give-up.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF06', nom: 'Good Time',            img: '../picture/dtf-good-time.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF07', nom: 'No Stress',            img: '../picture/dtf-panda-chill.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF08', nom: 'Night Drive',          img: '../picture/dtf-night-drive.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF09', nom: 'Hustle',               img: '../picture/dtf-cagoule-hustle.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF10', nom: 'Never underestimate',  img: '../picture/dtf-never-under.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF11', nom: 'Big Boss',             img: '../picture/dtf-big-boss.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF12', nom: 'Toxic',                img: '../picture/dtf-toxic.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF13', nom: 'No Sleep',             img: '../picture/dtf-regard.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF14', nom: 'Stay Wild',            img: '../picture/dtf-wild-wolf.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF15', nom: 'Trust Nobody',         img: '../picture/dtf-trust-nobody.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF16', nom: 'Black Queen',          img: '../picture/dtf-black-queen.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF17', nom: 'Crazy Life',           img: '../picture/dtf-crazy-life.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF18', nom: 'Don’t worry',          img: '../picture/dtf-ours-griffonne.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF19', nom: 'Feel the beat',        img: '../picture/dtf-dj-skull.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF20', nom: 'No Love',              img: '../picture/dtf-no-love.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF21', nom: 'Born to rock',         img: '../picture/dtf-rock-star.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF22', nom: 'Street Kid',           img: '../picture/dtf-street-kid.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF23', nom: 'Drift King',           img: '../picture/dtf-drift-king.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF24', nom: 'Cold Blood',           img: '../picture/dtf-cold-blood.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF25', nom: 'Stay Weird',           img: '../picture/dtf-stay-weird.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF26', nom: 'Ball Hard',            img: '../picture/dtf-street-ball.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF27', nom: 'Hip Hop',              img: '../picture/dtf-zombie-hiphop.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF28', nom: 'Let’s roll',           img: '../picture/dtf-lets-roll.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF29', nom: 'Overthinking',         img: '../picture/dtf-overthinking.webp', prix: 1000, fond: 'transparent' },
+    { id: 'DTF30', nom: 'Bad Cookie',           img: '../picture/dtf-bad-cookie.webp', prix: 1000, fond: 'transparent' },
   ],
 
   // ── NOM / TEXTE ──
@@ -59,14 +99,14 @@ const TSHIRT_CONFIG = {
     { nom: 'Bleu',  hex: '#2A8CFF' },
   ],
 
-  // Zones d'impression (en fraction de la photo, réglées pour ta photo tshirt1.jpg)
+  // Zones d'impression (en fraction de la photo, réglées pour les photos tshirt-….jpg)
   // x0/x1/y0/y1 = limites où le motif peut aller | cx/cy = position de départ
   zones: {
-    devant:   { x0: 0.15, x1: 0.38, y0: 0.20, y1: 0.88, cx: 0.265, cy: 0.36 },
-    derriere: { x0: 0.63, x1: 0.86, y0: 0.20, y1: 0.88, cx: 0.743, cy: 0.34 },
+    devant:   { x0: 0.14, x1: 0.36, y0: 0.22, y1: 0.88, cx: 0.250, cy: 0.44 },
+    derriere: { x0: 0.64, x1: 0.86, y0: 0.15, y1: 0.88, cx: 0.750, cy: 0.40 },
   },
 
-  largeurDepart: 0.13,   // largeur d'un motif au départ (13 % de la photo)
+  largeurDepart: 0.15,   // largeur d'un motif au départ (15 % de la photo)
   seuilBas: 215,         // retrait du fond blanc
   seuilHaut: 245,
 };
@@ -111,6 +151,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function preparer(d) {
     const img = await charger(d.img);
     const base = { ...d, img, ratio: img.naturalHeight / img.naturalWidth, canvas: null, url: img.src };
+    if (d.fond === 'transparent') return base;   // déjà sans fond : rien à retirer, la page s'ouvre plus vite
 
     try {
       const k = Math.min(1, 700 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -120,18 +161,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       const ctx = c.getContext('2d');
       ctx.drawImage(img, 0, 0, c.width, c.height);
 
-      if (d.fond !== 'transparent') {
-        const data = ctx.getImageData(0, 0, c.width, c.height);
-        const p = data.data;
-        for (let i = 0; i < p.length; i += 4) {
-          const m = Math.min(p[i], p[i + 1], p[i + 2]);
-          if (m >= C.seuilHaut) p[i + 3] = 0;
-          else if (m > C.seuilBas) {
-            p[i + 3] = Math.round(p[i + 3] * (C.seuilHaut - m) / (C.seuilHaut - C.seuilBas));
-          }
+      const data = ctx.getImageData(0, 0, c.width, c.height);
+      const p = data.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const m = Math.min(p[i], p[i + 1], p[i + 2]);
+        if (m >= C.seuilHaut) p[i + 3] = 0;
+        else if (m > C.seuilBas) {
+          p[i + 3] = Math.round(p[i + 3] * (C.seuilHaut - m) / (C.seuilHaut - C.seuilBas));
         }
-        ctx.putImageData(data, 0, 0);
       }
+      ctx.putImageData(data, 0, 0);
       base.canvas = c;
       base.url = c.toDataURL('image/png');
     } catch (e) {
@@ -296,7 +335,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const l = {
       uid: ++uid,
       design: d,
-      cx: clamp(z.cx + ((n % 3) - 1) * 0.03, z.x0, z.x1),
+      cx: clamp(z.cx + [0, 0.03, -0.03][n % 3], z.x0, z.x1),
       cy: clamp(z.cy + (n % 3) * 0.06, z.y0, z.y1),
       w,
       rot: 0,
@@ -590,7 +629,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fy = (l.cy - z.y0) / (z.y1 - z.y0);
     const h = fy < 0.33 ? 'haut' : fy < 0.66 ? 'milieu' : 'bas';
     const g = fx < 0.33 ? 'gauche' : fx < 0.66 ? 'centre' : 'droite';
-    const t = l.w < 0.09 ? 'petit' : l.w < 0.15 ? 'moyen' : 'grand';
+    const t = l.w < 0.09 ? 'petit' : l.w < 0.17 ? 'moyen' : 'grand';
     return `${libelle(l.design)} (${t}, ${h} ${g}${l.rot ? ', rotation ' + l.rot + '°' : ''})`;
   }
 
